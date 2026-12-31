@@ -1,0 +1,301 @@
+AEGIS RECOVER v2.0 - RECOVERY REPORT
+==================================================
+
+Session ID: s-a0f0
+Source: C:\Users\Dell\Pictures
+Mode: quick
+Started: 2025-11-11T11:41:28.216254
+Completed: None
+Status: processing
+Progress: 0.0%
+Artifacts Found: 57
+
+RECOVERED ARTIFACTS:
+--------------------
+1. Screenshot 2025-08-04 124532.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+2. Screenshot 2025-08-06 141117.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+3. Screenshot 2025-08-06 141134.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+4. Screenshot 2025-08-06 203621.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+5. Screenshot 2025-08-06 203643.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+6. Screenshot 2025-08-07 134733.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+7. Screenshot 2025-08-07 134748.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+8. Screenshot 2025-09-01 202723.png (3085 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+9. Screenshot 2025-09-01 202741.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+10. Screenshot 2025-09-03 080528.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+11. Screenshot 2025-09-03 081214.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+12. Screenshot 2025-09-03 081303.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+13. Screenshot 2025-09-03 081413.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+14. Screenshot 2025-09-03 104425.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+15. Screenshot 2025-09-03 113133.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+16. Screenshot 2025-09-03 114027.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+17. Screenshot 2025-09-03 114812.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+18. Screenshot 2025-09-03 135922.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+19. Screenshot 2025-09-03 153740.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+20. Screenshot 2025-09-04 140934.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+21. Screenshot 2025-09-04 152935.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+22. Screenshot 2025-09-04 210310.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+23. Screenshot 2025-09-04 210336.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+24. Screenshot 2025-09-04 210403.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+25. Screenshot 2025-09-05 211559.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+26. Screenshot 2025-09-09 110202.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+27. Screenshot 2025-09-09 110230.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+28. Screenshot 2025-09-09 191525.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+29. Screenshot 2025-09-09 191549.png (5780 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+30. Screenshot 2025-09-09 191606.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+31. Screenshot 2025-09-14 175320.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+32. Screenshot 2025-09-19 200316.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+33. Screenshot 2025-09-19 200326.png (2775 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+34. Screenshot 2025-09-19 200333.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+35. Screenshot 2025-09-20 091754.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+36. Screenshot 2025-09-24 150332.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+37. Screenshot 2025-09-24 150358.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+38. Screenshot 2025-09-24 150415.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+39. Screenshot 2025-09-24 162645.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+40. Screenshot 2025-09-24 162657.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+41. Screenshot 2025-09-24 171318.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+42. Screenshot 2025-09-24 172443.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+43. Screenshot 2025-09-24 195940.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+44. Screenshot 2025-09-24 211751.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+45. Screenshot 2025-09-25 082822.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+46. Screenshot 2025-09-25 104711.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+47. Screenshot 2025-09-25 135234.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+48. Screenshot 2025-09-26 084345.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+49. Screenshot 2025-10-01 084050.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+50. Screenshot 2025-10-01 090159.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+51. Screenshot 2025-10-01 113055.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+52. Screenshot 2025-10-01 181903.png (7230 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+53. Screenshot 2025-10-01 181924.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+54. Screenshot 2025-10-02 104354.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+55. Screenshot 2025-10-02 124724.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+56. Screenshot 2025-10-02 153631.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+57. Screenshot 2025-10-02 153639.png (8192 bytes)
+   Type: png
+   Confidence: 1.00
+   Hash: ...
+
+NOTE: This is a demonstration report. In a full implementation,
+actual recovered files would be downloaded to this directory.

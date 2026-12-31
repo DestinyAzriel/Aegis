@@ -1,0 +1,15 @@
+[
+  "JPEG",
+  "PNG",
+  "GIF_BMP_RAW",
+  "PDF",
+  "ZIP_OOXML",
+  "MP4_MP3",
+  "SQLITE",
+  "PE_ELF",
+  "OLE2",
+  "TEXT",
+  "CODE_STRUCTURED",
+  "ENCRYPTED_RANDOM",
+  "ZERO_SPARSE"
+]

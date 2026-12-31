@@ -1,0 +1,71 @@
+{
+  "total_specimens": 165,
+  "format_breakdown": {
+    "JPEG": {
+      "A_success": 4,
+      "B_success": 4,
+      "total": 55
+    },
+    "PNG": {
+      "A_success": 6,
+      "B_success": 6,
+      "total": 55
+    },
+    "ZIP": {
+      "A_success": 6,
+      "B_success": 6,
+      "total": 55
+    }
+  },
+  "carver_a_baseline": {
+    "success_count": 16,
+    "success_rate": 0.097,
+    "success_ci_95": [
+      0.0606,
+      0.1517
+    ],
+    "false_positive_count": 100,
+    "false_positive_rate": 0.6061,
+    "false_positive_ci_95": [
+      0.5299,
+      0.6774
+    ],
+    "mean_latency_ms": 143.16,
+    "mean_latency_ci_95": [
+      101.84,
+      189.82
+    ]
+  },
+  "carver_b_classifier_prior": {
+    "success_count": 16,
+    "success_rate": 0.097,
+    "success_ci_95": [
+      0.0606,
+      0.1517
+    ],
+    "false_positive_count": 100,
+    "false_positive_rate": 0.6061,
+    "false_positive_ci_95": [
+      0.5299,
+      0.6774
+    ],
+    "mean_latency_ms": 157.21,
+    "mean_latency_ci_95": [
+      114.46,
+      207.58
+    ]
+  },
+  "contingency_table": {
+    "A_ok_B_ok": 16,
+    "A_ok_B_fail": 0,
+    "A_fail_B_ok": 0,
+    "A_fail_B_fail": 149
+  },
+  "mcnemar_test": {
+    "b_a_fail_b_ok": 0,
+    "c_a_ok_b_fail": 0,
+    "p_value": 1.0,
+    "significant_difference": false
+  },
+  "decision": "DISCARD_CLASSIFIER_PRIOR"
+}

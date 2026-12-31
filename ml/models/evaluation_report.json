@@ -1,0 +1,10 @@
+{
+  "test_samples": 305,
+  "heuristic_macro_f1": 0.3517171717171717,
+  "heuristic_latency_us": 306.76360684828677,
+  "ml_macro_f1": 0.7968915343915344,
+  "ml_latency_us": 11.224918006384959,
+  "f1_difference": 0.44517436267436267,
+  "gate_passed": true,
+  "selected_engine": "onnx-v1"
+}

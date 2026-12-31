@@ -1,0 +1,49 @@
+# Python / tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.venv/
+.tmp/
+
+# Flutter / Dart build outputs
+aegis_forensic_desktop/.dart_tool/
+aegis_forensic_desktop/build/
+packages/aegis_ui/.dart_tool/
+packages/aegis_ui/build/
+
+# Virtual disks, raw device images & recovered fixtures (keep out of git!)
+*.vhdx
+*.vhd
+*.avhdx
+*.img
+*.dd
+*.raw
+tests/real/vhdx/
+tests/real/usb_images/
+
+# Local databases & logs
+*.db
+*.log
+
+# Build outputs, installers, node_modules, local runtime artifacts & scratch outputs
+node_modules/
+frontend/node_modules/
+frontend/dist-electron/
+dist/
+build/
+src/build/
+installer/Output/
+recovered/
+sessions/
+reports/
+artifacts/
+raw_scan_out.txt
+test_carve.bin
+test_recovery.bin
+test_carve_output.jpg
+test_real.jpg
+aegis_config.json

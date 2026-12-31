@@ -1,0 +1,247 @@
+@app.post("/start_scan")
+async def start_scan(request: ScanRequest):
+    """Start a scanning job."""
+    try:
+        # Validate source path
+        if not os.path.exists(request.source):
+            raise HTTPException(status_code=400, detail=f"Source path does not exist: {request.source}")
+        
+        # Create session in database
+        session = session_manager.create_session(request.source, mode=request.mode)
+        
+        # Create job in database
+        job = session_manager.create_job(session.session_id)
+        
+        # Track in memory for active processing
+        active_jobs[job.job_id] = {
+            "job_id": job.job_id,
+            "session_id": session.session_id,
+            "state": "queued",
+            "progress": 0.0,
+            "scanned_sectors": 0,
+            "artifacts_found": 0,
+            "errors": [],
+            "created_at": time.time(),
+            "updated_at": time.time()
+        }
+        
+        # Real implementation: start actual scan
+        def real_scan():
+            active_jobs[job.job_id]["state"] = "processing"
+            try:
+                # Import core modules for real scanning
+                from src.core.reader import stream_chunks
+                from src.core.fragmenter import extract_fragments_with_features
+                from src.core.signature_db import get_signature_db
+                import os
+                import tempfile
+                
+                # Initialize counters
+                total_bytes = 0
+                scanned_bytes = 0
+                artifacts_found = 0
+                
+                # Get source info
+                source_path = request.source
+                
+                # Determine if source is a device, file, or directory
+                is_device = source_path.startswith('\\\\.\\\\') or 'PHYSICALDRIVE' in source_path
+                is_directory = os.path.isdir(source_path)
+                
+                # For directories, we need to scan each file
+                if is_directory:
+                    # Get all files in directory
+                    files_to_scan = []
+                    for root, dirs, files in os.walk(source_path):
+                        for file in files:
+                            files_to_scan.append(os.path.join(root, file))
+                    
+                    # Get total size for progress tracking
+                    total_bytes = 0
+                    for file_path in files_to_scan:
+                        try:
+                            total_bytes += os.path.getsize(file_path)
+                        except:
+                            pass
+                    
+                    # Process each file
+                    processed_bytes = 0
+                    for file_idx, file_path in enumerate(files_to_scan):
+                        try:
+                            file_size = os.path.getsize(file_path)
+                            
+                            # Update progress based on files processed
+                            if job.job_id in active_jobs:
+                                progress = min(1.0, processed_bytes / max(1, total_bytes)) if total_bytes > 0 else 0
+                                active_jobs[job.job_id]["progress"] = progress
+                                active_jobs[job.job_id]["scanned_sectors"] = file_idx + 1
+                                active_jobs[job.job_id]["updated_at"] = time.time()
+                                
+                                # Extract fragments and look for file signatures
+                                try:
+                                    # Process file in chunks
+                                    chunk_size = request.chunk_size
+                                    with open(file_path, 'rb') as f:
+                                        while True:
+                                            chunk = f.read(chunk_size)
+                                            if not chunk:
+                                                break
+                                                
+                                            processed_bytes += len(chunk)
+                                            
+                                            # Create temporary file for fragment extraction
+                                            with tempfile.NamedTemporaryFile(delete=False) as tmp_file:
+                                                tmp_file.write(chunk)
+                                                tmp_file_path = tmp_file.name
+                                            
+                                            try:
+                                                fragments = list(extract_fragments_with_features(tmp_file_path, window_size=1024, stride=512))
+                                                for fragment in fragments:
+                                                    # Try to match file signatures
+                                                    fragment_data = bytes.fromhex(fragment.data_hash)[:32]
+                                                    signature_db = get_signature_db()
+                                                    sig_name, confidence = signature_db.match_signature(fragment_data)
+                                                    if confidence > 0.8:  # High confidence match
+                                                        artifacts_found += 1
+                                                        active_jobs[job.job_id]["artifacts_found"] = artifacts_found
+                                            finally:
+                                                # Clean up temporary file
+                                                try:
+                                                    os.unlink(tmp_file_path)
+                                                except:
+                                                    pass
+                                                
+                                            # Update job in database periodically
+                                            if job.job_id in active_jobs and "scanned_sectors" in active_jobs[job.job_id]:
+                                                if active_jobs[job.job_id]["scanned_sectors"] % 10 == 0:  # Every 10 chunks
+                                                    db_job = session_manager.get_job(job.job_id)
+                                                    if db_job:
+                                                        db_job.progress = active_jobs[job.job_id]["progress"]
+                                                        db_job.state = active_jobs[job.job_id]["state"]
+                                                        session_manager.update_job(db_job)
+                                                
+                                                # Check if job was cancelled
+                                                if active_jobs[job.job_id]["state"] == "cancelled":
+                                                    return
+                                                
+                                        # Update progress after file completion
+                                        if job.job_id in active_jobs:
+                                            progress = min(1.0, processed_bytes / max(1, total_bytes)) if total_bytes > 0 else 1.0
+                                            active_jobs[job.job_id]["progress"] = progress
+                                            active_jobs[job.job_id]["updated_at"] = time.time()
+                                            
+                                            db_job = session_manager.get_job(job.job_id)
+                                            if db_job:
+                                                db_job.progress = active_jobs[job.job_id]["progress"]
+                                                session_manager.update_job(db_job)
+                                                
+                        except Exception as e:
+                            # Continue with other files even if one fails
+                            if job.job_id in active_jobs:
+                                if "errors" not in active_jobs[job.job_id]:
+                                    active_jobs[job.job_id]["errors"] = []
+                                active_jobs[job.job_id]["errors"].append(f"Failed to process {file_path}: {str(e)}")
+                
+                # For single files or devices, simplified approach for now
+                else:
+                    scan_path = source_path
+                    
+                    # Get file size for progress tracking
+                    if os.path.exists(scan_path):
+                        total_bytes = os.path.getsize(scan_path)
+                    else:
+                        total_bytes = 1  # Avoid division by zero
+                    
+                    # Scan the file
+                    chunk_count = 0
+                    for offset, chunk in stream_chunks(scan_path, request.chunk_size):
+                        chunk_count += 1
+                        scanned_bytes += len(chunk)
+                        
+                        # Update progress
+                        if job.job_id in active_jobs:
+                            progress = min(1.0, scanned_bytes / total_bytes) if total_bytes > 0 else 0
+                            active_jobs[job.job_id]["progress"] = progress
+                            active_jobs[job.job_id]["scanned_sectors"] = chunk_count
+                            active_jobs[job.job_id]["updated_at"] = time.time()
+                            
+                            # Extract fragments and look for file signatures
+                            try:
+                                # Create temporary file for fragment extraction
+                                with tempfile.NamedTemporaryFile(delete=False) as tmp_file:
+                                    tmp_file.write(chunk)
+                                    tmp_file_path = tmp_file.name
+                                
+                                try:
+                                    fragments = list(extract_fragments_with_features(tmp_file_path, window_size=1024, stride=512))
+                                    for fragment in fragments:
+                                        # Try to match file signatures
+                                        fragment_data = bytes.fromhex(fragment.data_hash)[:32]
+                                        signature_db = get_signature_db()
+                                        sig_name, confidence = signature_db.match_signature(fragment_data)
+                                        if confidence > 0.8:  # High confidence match
+                                            artifacts_found += 1
+                                            active_jobs[job.job_id]["artifacts_found"] = artifacts_found
+                                finally:
+                                    # Clean up temporary file
+                                    try:
+                                        os.unlink(tmp_file_path)
+                                    except:
+                                        pass
+                            except Exception:
+                                pass  # Continue scanning even if fragment extraction fails
+                            
+                            # Update job in database periodically
+                            if chunk_count % 10 == 0:  # Every 10 chunks
+                                db_job = session_manager.get_job(job.job_id)
+                                if db_job:
+                                    db_job.progress = active_jobs[job.job_id]["progress"]
+                                    db_job.state = active_jobs[job.job_id]["state"]
+                                    session_manager.update_job(db_job)
+                            
+                            # Check if job was cancelled
+                            if job.job_id in active_jobs and active_jobs[job.job_id]["state"] == "cancelled":
+                                return
+                
+                # Final update
+                if job.job_id in active_jobs:
+                    active_jobs[job.job_id]["state"] = "completed"
+                    active_jobs[job.job_id]["progress"] = 1.0
+                    active_jobs[job.job_id]["artifacts_found"] = artifacts_found
+                    active_jobs[job.job_id]["updated_at"] = time.time()
+                    
+                    # Update session in database
+                    db_session = session_manager.get_session(session.session_id)
+                    if db_session:
+                        session_manager.update_session(db_session)
+                    
+                    # Update job in database
+                    db_job = session_manager.get_job(job.job_id)
+                    if db_job:
+                        db_job.state = "completed"
+                        db_job.progress = 1.0
+                        session_manager.update_job(db_job)
+            
+            except Exception as e:
+                # Handle errors in the scanning process
+                if job.job_id in active_jobs:
+                    active_jobs[job.job_id]["state"] = "failed"
+                    if "errors" not in active_jobs[job.job_id]:
+                        active_jobs[job.job_id]["errors"] = []
+                    active_jobs[job.job_id]["errors"].append(str(e))
+                    active_jobs[job.job_id]["updated_at"] = time.time()
+                
+                # Update job in database
+                db_job = session_manager.get_job(job.job_id)
+                if db_job:
+                    db_job.state = "failed"
+                    session_manager.update_job(db_job)
+        
+        thread = threading.Thread(target=real_scan)
+        thread.daemon = True
+        thread.start()
+        
+        return {"job_id": job.job_id, "status": "queued"}
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to start scan: {str(e)}")

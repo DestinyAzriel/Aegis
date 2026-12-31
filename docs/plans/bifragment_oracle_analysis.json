@@ -1,0 +1,104 @@
+{
+  "total_specimens": 165,
+  "carver_success_count": 16,
+  "carver_success_rate": 0.097,
+  "oracle_success_count": 165,
+  "oracle_upper_bound_rate": 1.0,
+  "breakdown": {
+    "by_format": {
+      "JPEG": {
+        "total": 55,
+        "carver_success": 4,
+        "oracle_success": 55
+      },
+      "PNG": {
+        "total": 55,
+        "carver_success": 6,
+        "oracle_success": 55
+      },
+      "ZIP": {
+        "total": 55,
+        "carver_success": 6,
+        "oracle_success": 55
+      }
+    },
+    "by_gap_size": {
+      "4096": {
+        "total": 32,
+        "carver_success": 2,
+        "oracle_success": 32
+      },
+      "16384": {
+        "total": 33,
+        "carver_success": 2,
+        "oracle_success": 33
+      },
+      "65536": {
+        "total": 15,
+        "carver_success": 1,
+        "oracle_success": 15
+      },
+      "262144": {
+        "total": 25,
+        "carver_success": 3,
+        "oracle_success": 25
+      },
+      "1048576": {
+        "total": 31,
+        "carver_success": 6,
+        "oracle_success": 31
+      },
+      "2097152": {
+        "total": 29,
+        "carver_success": 2,
+        "oracle_success": 29
+      }
+    },
+    "by_ratio": {
+      "0.2": {
+        "total": 38,
+        "carver_success": 5,
+        "oracle_success": 38
+      },
+      "0.35": {
+        "total": 35,
+        "carver_success": 6,
+        "oracle_success": 35
+      },
+      "0.5": {
+        "total": 32,
+        "carver_success": 3,
+        "oracle_success": 32
+      },
+      "0.65": {
+        "total": 30,
+        "carver_success": 2,
+        "oracle_success": 30
+      },
+      "0.8": {
+        "total": 30,
+        "carver_success": 0,
+        "oracle_success": 30
+      }
+    },
+    "by_control": {
+      "control_gap0": {
+        "total": 18,
+        "carver_success": 16
+      },
+      "fragmented": {
+        "total": 147,
+        "carver_success": 0
+      }
+    }
+  },
+  "realistic_benchmark": {
+    "total_specimens": 40,
+    "oracle_success_count": 40,
+    "oracle_success_rate": 1.0,
+    "carver_success_count": 29,
+    "carver_success_rate": 0.725,
+    "description": "Cluster-aligned gaps (4KB-64KB), in-order, single gap"
+  },
+  "root_cause_explanation": "Current BifragmentCarver hardcodes tail start at window_data[:tail_len] (assumes gap=0). It never searches for the gap boundary. Hence only non-fragmented controls (gap=0) could succeed. When given candidate cluster offsets, the decoder-in-the-loop recovers cluster-aligned files."
+}

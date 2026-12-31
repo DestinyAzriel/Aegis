@@ -1,0 +1,19 @@
+{
+  "device_path": "test_jpeg.jpg",
+  "timestamp": null,
+  "file_system_analysis": {
+    "error": "Unknown file system type"
+  },
+  "metadata_analysis": {
+    "file_count": 0,
+    "directory_count": 0,
+    "deleted_entries": 0,
+    "suspicious_files": []
+  },
+  "deleted_files": [],
+  "suspicious_patterns": [],
+  "hash_verification": {
+    "sha256": "dbbe75d7722ea3df8d5eb2000d5291b07c8bcefee31ac889eb820ad75a67b2c8",
+    "file_size": 3603
+  }
+}

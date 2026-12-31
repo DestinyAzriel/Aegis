@@ -1,0 +1,83 @@
+{
+  "session_id": "s-9d3b",
+  "source": "C:\\$Recycle.Bin",
+  "started_at": "2025-12-01T15:05:03.242535",
+  "ended_at": null,
+  "mode": "quick",
+  "artifacts": [
+    {
+      "artifact_id": "art-e5d7054c",
+      "file_name": "$R7I9835.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    },
+    {
+      "artifact_id": "art-ff47671a",
+      "file_name": "$RB9PD82.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    },
+    {
+      "artifact_id": "art-d6156565",
+      "file_name": "$RBHKGW2.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    },
+    {
+      "artifact_id": "art-325a7dcb",
+      "file_name": "$RC48VAN.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    },
+    {
+      "artifact_id": "art-e893d462",
+      "file_name": "$RL2M7OW.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    },
+    {
+      "artifact_id": "art-7d86d9f7",
+      "file_name": "$RWQOE3T.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    },
+    {
+      "artifact_id": "art-f9912cae",
+      "file_name": "$RZ0FTFQ.xlsb",
+      "mime": "zip",
+      "size_bytes": 8214,
+      "recovery_score": 90,
+      "ml_confidence": 1.0,
+      "validators": {},
+      "hash_b3": ""
+    }
+  ],
+  "hashes": [],
+  "signed_by": null,
+  "signature": null,
+  "notes": null
+}

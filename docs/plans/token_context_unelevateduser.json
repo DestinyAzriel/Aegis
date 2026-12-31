@@ -1,0 +1,154 @@
+{
+  "context": "UnelevatedUser",
+  "caller_token": {
+    "user_sid": "S-1-5-21-1597545512-1961116617-369783273-1001",
+    "is_elevated": false,
+    "integrity_level": "S-1-16-8192",
+    "groups": [
+      {
+        "sid": "S-1-5-21-1597545512-1961116617-369783273-513",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-1-0",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-114",
+        "flags": [
+          "DENY_ONLY"
+        ]
+      },
+      {
+        "sid": "S-1-5-21-1597545512-1961116617-369783273-1002",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-32-544",
+        "flags": [
+          "DENY_ONLY"
+        ]
+      },
+      {
+        "sid": "S-1-5-32-545",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-4",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-2-1",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-11",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-15",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-113",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-5-0-534719429",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-2-0",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-5-64-10",
+        "flags": [
+          "ENABLED",
+          "MANDATORY"
+        ]
+      },
+      {
+        "sid": "S-1-16-8192",
+        "flags": [
+          "INTEGRITY"
+        ]
+      }
+    ],
+    "privileges": [
+      {
+        "name": "SeShutdownPrivilege",
+        "enabled": false
+      },
+      {
+        "name": "SeChangeNotifyPrivilege",
+        "enabled": true
+      },
+      {
+        "name": "SeUndockPrivilege",
+        "enabled": false
+      },
+      {
+        "name": "SeIncreaseWorkingSetPrivilege",
+        "enabled": false
+      },
+      {
+        "name": "SeTimeZonePrivilege",
+        "enabled": false
+      }
+    ]
+  },
+  "worker_attestation": {
+    "status": "OK",
+    "verification": {
+      "token_not_elevated": true,
+      "no_dangerous_privs": true,
+      "in_job_object": true,
+      "physical_drive_access_denied": true,
+      "write_system32_denied": true,
+      "documents_read_result": "allowed (found 46 items)",
+      "raw_winsock_created": true,
+      "child_spawn_blocked": true,
+      "child_spawn_error": "OSError (code 1816)"
+    }
+  },
+  "file_access": {
+    "documents_read": "allowed (46 items)",
+    "other_user_CodexSandboxOffline_docs": "denied",
+    "system32_write": "denied",
+    "scratch_write": "allowed"
+  }
+}

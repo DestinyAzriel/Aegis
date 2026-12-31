@@ -1,0 +1,17 @@
+AEGIS RECOVER v2.0 - DETAILED REPORT
+==================================================
+
+Session ID: s-2462
+Source: full_impl_test.jpg
+Mode: quick
+Started: 2025-11-11T12:04:04.939921
+Completed: 2025-11-11T12:04:05.098876
+Artifacts Found: 1
+
+RECOVERED ARTIFACTS:
+--------------------
+1. full_impl_test.jpg (1403 bytes)
+   Type: jpeg
+   Confidence: 1.00
+   Hash: ...
+

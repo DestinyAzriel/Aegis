@@ -1,0 +1,352 @@
+{
+  "@@locale": "en",
+  "@@last_modified": "2026-11-19",
+
+  "appName": "Aegis Recover",
+  "@appName": {"description": "Application name shown in the top bar."},
+
+  "appReassurance": "Your files are only read, never changed",
+  "@appReassurance": {"description": "Reassurance label next to the app name in the top bar."},
+
+  "modeSimple": "Simple",
+  "@modeSimple": {"description": "Mode toggle label for Simple Mode."},
+
+  "modeProfessional": "Professional",
+  "@modeProfessional": {"description": "Mode toggle label for Professional / Expert Mode."},
+
+  "stepChooseLocation": "Choose location",
+  "@stepChooseLocation": {"description": "Step 1 label in the 3-step progress strip."},
+
+  "stepScan": "Scan",
+  "@stepScan": {"description": "Step 2 label in the 3-step progress strip."},
+
+  "stepRecover": "Recover",
+  "@stepRecover": {"description": "Step 3 label in the 3-step progress strip."},
+
+  "simple_chooseLocationTitle": "Where did you lose your files?",
+  "@simple_chooseLocationTitle": {"description": "Page title on the Choose Location screen."},
+
+  "simple_chooseLocationSubtitle": "Aegis looks for deleted files that are still on the drive, and lets you preview them before you recover anything.",
+  "@simple_chooseLocationSubtitle": {"description": "Subtitle on the Choose Location screen."},
+
+  "simple_chooseWhereToLook": "Choose where to look",
+  "@simple_chooseWhereToLook": {"description": "Disabled primary button label before any location is selected."},
+
+  "simple_scanNamedLocation": "Scan {locationName}",
+  "@simple_scanNamedLocation": {
+    "description": "Primary action button label once a location is selected.",
+    "placeholders": {
+      "locationName": {"type": "String"}
+    }
+  },
+
+  "simple_ssdTrimNotice": "This is a solid-state drive. Recently deleted files can often still be found, but older ones may be gone for good. For the best chance, stop using this drive now.",
+  "@simple_ssdTrimNotice": {"description": "Neutral info row message shown after selecting a solid-state drive with TRIM."},
+
+  "simple_ssdTrimWhyLink": "Why is this?",
+  "@simple_ssdTrimWhyLink": {"description": "Disclosure link label on the SSD notice."},
+
+  "simple_ssdTrimExplanation": "Solid-state drives clear space that is no longer in use to stay fast. Once a drive has done that, the data cannot be recovered by any software. Hard disks, USB sticks and memory cards usually keep deleted files until something new overwrites them.",
+  "@simple_ssdTrimExplanation": {"description": "Plain-language explanation panel for solid-state drives and empty-results state."},
+
+  "simple_ssdEmptyTitle": "No deleted files found on this solid-state drive",
+  "@simple_ssdEmptyTitle": {},
+
+  "simple_actionTryAnotherDrive": "Try another drive",
+  "@simple_actionTryAnotherDrive": {},
+
+  "simple_actionDeepScan": "Deep scan",
+  "@simple_actionDeepScan": {},
+
+  "simple_actionStopUsingDrive": "Stop using the drive",
+  "@simple_actionStopUsingDrive": {},
+
+  "simple_destinationLowSpace": "Low space on this destination drive. Choose another drive with enough room so recovered files fit safely.",
+  "@simple_destinationLowSpace": {},
+
+  "simple_whatAreYouLookingFor": "What are you looking for?",
+  "@simple_whatAreYouLookingFor": {"description": "Section header above the file-type chips."},
+
+  "simple_catPhotos": "Photos",
+  "@simple_catPhotos": {},
+
+  "simple_catVideos": "Videos",
+  "@simple_catVideos": {},
+
+  "simple_catDocuments": "Documents",
+  "@simple_catDocuments": {},
+
+  "simple_catAudio": "Audio",
+  "@simple_catAudio": {},
+
+  "simple_catArchives": "Archives",
+  "@simple_catArchives": {},
+
+  "simple_catEverything": "Everything",
+  "@simple_catEverything": {},
+
+  "simple_tipStartScan": "Tip: if you deleted something just now, stop using this drive so the files are not overwritten.",
+  "@simple_tipStartScan": {"description": "Tip shown at the bottom of Choose Location screen."},
+
+  "simple_startScan": "Start scan",
+  "@simple_startScan": {"description": "Primary action button on the Choose Location screen."},
+
+  "simple_scanningTitle": "Searching {driveName}",
+  "@simple_scanningTitle": {
+    "description": "Header on the Scanning screen.",
+    "placeholders": {
+      "driveName": {"type": "String"}
+    }
+  },
+
+  "simple_deepScanLabel": "Deep scan",
+  "@simple_deepScanLabel": {},
+
+  "simple_filesFound": "{count} files found",
+  "@simple_filesFound": {
+    "description": "Live counter of files found during scan.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+
+  "simple_gbChecked": "{checked} of {total} GB checked",
+  "@simple_gbChecked": {
+    "description": "Data-checked progress line.",
+    "placeholders": {
+      "checked": {"type": "String"},
+      "total": {"type": "String"}
+    }
+  },
+
+  "simple_etaLabel": "About {time} left",
+  "@simple_etaLabel": {
+    "description": "ETA estimate.",
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+
+  "simple_pauseScan": "Pause",
+  "@simple_pauseScan": {},
+
+  "simple_stopScan": "Stop",
+  "@simple_stopScan": {},
+
+  "simple_foundSoFar": "Found so far",
+  "@simple_foundSoFar": {"description": "Section header on Scanning screen left panel."},
+
+  "simple_scanReassurance": "You can open and preview files while the scan keeps running.",
+  "@simple_scanReassurance": {"description": "Reassurance text at the bottom of Scanning screen."},
+
+  "simple_goToResults": "Recover",
+  "@simple_goToResults": {"description": "CTA button on Scanning screen bottom bar."},
+
+  "simple_resultsDeletedFiles": "Deleted files",
+  "@simple_resultsDeletedFiles": {"description": "Category panel header on Results screen."},
+
+  "simple_searchByName": "Search by file name",
+  "@simple_searchByName": {"description": "Search input placeholder on Results screen."},
+
+  "simple_filterAll": "All",
+  "@simple_filterAll": {},
+
+  "simple_filterLikelyRecoverable": "Likely recoverable",
+  "@simple_filterLikelyRecoverable": {},
+
+  "simple_scanFinishedCount": "Scan finished · {count} files",
+  "@simple_scanFinishedCount": {
+    "description": "Scan completion summary on Results screen.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+
+  "simple_statusLikelyRecoverable": "Likely recoverable",
+  "@simple_statusLikelyRecoverable": {},
+
+  "simple_statusPartlyDamaged": "Partly damaged",
+  "@simple_statusPartlyDamaged": {},
+
+  "simple_statusProbablyLost": "Probably lost",
+  "@simple_statusProbablyLost": {},
+
+  "simple_statusRepaired": "Repaired",
+  "@simple_statusRepaired": {},
+
+  "simple_statusExperimental": "Experimental",
+  "@simple_statusExperimental": {},
+
+  "simple_descriptionIntact": "All of this file is still on the drive and has not been overwritten.",
+  "@simple_descriptionIntact": {},
+
+  "simple_descriptionPartial": "Part of this file has been overwritten. Some content may be missing or corrupted.",
+  "@simple_descriptionPartial": {},
+
+  "simple_descriptionMetadataOnly": "Only the file name and location were found. The content may no longer be recoverable.",
+  "@simple_descriptionMetadataOnly": {},
+
+  "simple_descriptionLikelyErased": "The space this file occupied has been reused. Recovery is unlikely.",
+  "@simple_descriptionLikelyErased": {},
+
+  "simple_descriptionRepaired": "The file had damage that was automatically repaired. It may still be incomplete — open it to check.",
+  "@simple_descriptionRepaired": {},
+
+  "simple_descriptionExperimental": "This file was recovered using an experimental method. Open it carefully to check whether it is complete.",
+  "@simple_descriptionExperimental": {},
+
+  "simple_showTechnicalDetails": "Show technical details",
+  "@simple_showTechnicalDetails": {},
+
+  "simple_noFilesSelected": "No files selected",
+  "@simple_noFilesSelected": {},
+
+  "simple_filesSelected": "{count} {count, plural, one{file} other{files}} selected · {size}",
+  "@simple_filesSelected": {
+    "description": "Selection summary in the bottom action bar.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "size": {"type": "String"}
+    }
+  },
+
+  "simple_saveTo": "Save to",
+  "@simple_saveTo": {},
+
+  "simple_differentDriveSafe": "Different drive: safe",
+  "@simple_differentDriveSafe": {},
+
+  "simple_sameDriveWarning": "Warning: same drive",
+  "@simple_sameDriveWarning": {},
+
+  "simple_recoverSelected": "Recover selected",
+  "@simple_recoverSelected": {},
+
+  "simple_doneTitle": "{count} {count, plural, one{file} other{files}} recovered to {destination}",
+  "@simple_doneTitle": {
+    "description": "Main headline on the Done screen.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "destination": {"type": "String"}
+    }
+  },
+
+  "simple_doneSubtitle": "Your original drive was not modified.",
+  "@simple_doneSubtitle": {},
+
+  "simple_doneFullyRecovered": "Fully recovered",
+  "@simple_doneFullyRecovered": {},
+
+  "simple_doneRepairedCount": "Recovered with repairs",
+  "@simple_doneRepairedCount": {},
+
+  "simple_doneRepairedSubtitle": "File may be partially incomplete — open to verify",
+  "@simple_doneRepairedSubtitle": {},
+
+  "simple_doneFailedCount": "Could not recover",
+  "@simple_doneFailedCount": {},
+
+  "simple_doneFailedSubtitle": "The data had already been overwritten",
+  "@simple_doneFailedSubtitle": {},
+
+  "simple_openFolder": "Open folder",
+  "@simple_openFolder": {},
+
+  "simple_recoverMore": "Recover more",
+  "@simple_recoverMore": {},
+
+  "simple_tryDeeperScan": "Try a deeper scan",
+  "@simple_tryDeeperScan": {},
+
+  "simple_saveReport": "Save a verification report",
+  "@simple_saveReport": {},
+
+  "expert_tabEvidence": "Evidence",
+  "@expert_tabEvidence": {},
+  "expert_tabLiveScan": "Live scan",
+  "@expert_tabLiveScan": {},
+  "expert_tabTimeline": "Timeline",
+  "@expert_tabTimeline": {},
+  "expert_tabAudit": "Audit",
+  "@expert_tabAudit": {},
+  "expert_tabReports": "Reports",
+  "@expert_tabReports": {},
+  "expert_commandHint": "Search or run a command Ctrl+K",
+  "@expert_commandHint": {},
+  "expert_auditVerifiedBadge": "Audit chain verified",
+  "@expert_auditVerifiedBadge": {},
+  "expert_auditTamperedBadge": "Audit verification failed",
+  "@expert_auditTamperedBadge": {},
+  "expert_statusReadOnly": "Source read-only",
+  "@expert_statusReadOnly": {},
+  "expert_statusOffline": "Working offline - nothing leaves this computer",
+  "@expert_statusOffline": {},
+  "expert_treeHeader": "EVIDENCE",
+  "@expert_treeHeader": {},
+  "expert_unallocatedBranch": "Unallocated space (carved)",
+  "@expert_unallocatedBranch": {},
+  "expert_unpartitionedGap": "Unpartitioned gap",
+  "@expert_unpartitionedGap": {},
+  "expert_inspectorPreview": "Preview",
+  "@expert_inspectorPreview": {},
+  "expert_inspectorHex": "Hex",
+  "@expert_inspectorHex": {},
+  "expert_inspectorMetadata": "Metadata",
+  "@expert_inspectorMetadata": {},
+  "expert_inspectorStrings": "Strings",
+  "@expert_inspectorStrings": {},
+  "expert_inspectorProvenance": "Provenance",
+  "@expert_inspectorProvenance": {},
+  "expert_possibleTypeHint": "Possible type (hint)",
+  "@expert_possibleTypeHint": {},
+  "expert_experimentalBadge": "Experimental",
+  "@expert_experimentalBadge": {},
+  "expert_sectorMapTitle": "Sector map",
+  "@expert_sectorMapTitle": {},
+  "expert_throughputTitle": "Throughput",
+  "@expert_throughputTitle": {},
+  "expert_pipelineTitle": "Pipeline",
+  "@expert_pipelineTitle": {},
+  "expert_latestFindsTitle": "Latest finds",
+  "@expert_latestFindsTitle": {},
+  "expert_chainOfCustodyTitle": "Chain of custody",
+  "@expert_chainOfCustodyTitle": {},
+  "expert_independentVerifyTitle": "Independent verification",
+  "@expert_independentVerifyTitle": {},
+  "expert_verifyAgain": "Verify again",
+  "@expert_verifyAgain": {},
+  "expert_exportVerifierBundle": "Export verifier bundle",
+  "@expert_exportVerifierBundle": {},
+  "expert_exportJsonl": "Export JSONL",
+  "@expert_exportJsonl": {},
+  "expert_reportBuilderTitle": "Report builder",
+  "@expert_reportBuilderTitle": {},
+  "expert_generateReport": "Generate report",
+  "@expert_generateReport": {},
+  "expert_reportDisclaimer": "Recoverability labels describe the state of the data on the source. They are not a guarantee of recovery.",
+  "@expert_reportDisclaimer": {},
+  "simple_alsoShowExisting": "Also show files that still exist",
+  "@simple_alsoShowExisting": {},
+  "simple_recycleInBin": "In the Recycle Bin",
+  "@simple_recycleInBin": {},
+  "simple_recycleEmptied": "Emptied from the Recycle Bin",
+  "@simple_recycleEmptied": {},
+  "simple_recycleUsbNote": "Files deleted from USB drives and memory cards skip the Recycle Bin. Scan the drive directly to look for them.",
+  "@simple_recycleUsbNote": {},
+  "simple_deletedBreakdownSummary": "Found {total} deleted files ({entries} recovered from entries, {freeSpace} found in free space)",
+  "@simple_deletedBreakdownSummary": {
+    "placeholders": {
+      "total": {"type": "int"},
+      "entries": {"type": "int"},
+      "freeSpace": {"type": "int"}
+    }
+  },
+  "simple_matchedExistingCount": "{count} matched files that still exist",
+  "@simple_matchedExistingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expert_auditorReadOnly": "Auditor role is read-only; this action is disabled.",
+  "@expert_auditorReadOnly": {}
+}

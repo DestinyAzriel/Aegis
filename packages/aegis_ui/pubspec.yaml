@@ -1,0 +1,17 @@
+name: aegis_ui
+description: "Shared design tokens, themes, and components for Aegis Recover (Simple & Professional modes)."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lucide_icons: ^0.257.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

@@ -1,0 +1,17 @@
+# Aegis Recover Configuration File
+
+[general]
+log_level = "INFO"
+session_dir = "~/.aegisrecover/sessions"
+
+[ai]
+model_path = "~/.aegisrecover/models"
+cache_enabled = true
+
+[storage]
+local_quota_gb = 10
+cloud_enabled = false
+
+[security]
+sign_manifests = true
+encrypt_artifacts = true

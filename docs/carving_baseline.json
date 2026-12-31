@@ -1,0 +1,82 @@
+{
+  "ground_truth_files": 600,
+  "true_positives": 600,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "exact_length_matches": 600,
+  "precision": 1.0,
+  "recall": 1.0,
+  "exact_length_rate": 1.0,
+  "per_format": {
+    "JPEG": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "PNG": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "GIF89a": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "BMP": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "PDF": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "ZIP_OOXML": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "SQLITE": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "MP4": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "PE_EXE": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "ELF": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "OLE2_OFFICE": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "7ZIP": {
+      "truth": 43,
+      "found": 43,
+      "exact_len": 43
+    },
+    "EVTX": {
+      "truth": 42,
+      "found": 42,
+      "exact_len": 42
+    },
+    "REGF": {
+      "truth": 42,
+      "found": 42,
+      "exact_len": 42
+    }
+  }
+}

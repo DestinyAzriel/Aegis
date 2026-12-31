@@ -1,0 +1,23 @@
+{
+  "model_name": "fragment_classifier_v1",
+  "format": "ONNX",
+  "sha256": "9ff62bf0d06bc103637187c41c20b81a5313cefecbb27529ecf358c8e93bf310",
+  "num_features": 89,
+  "classes": [
+    "JPEG",
+    "PNG",
+    "GIF_BMP_RAW",
+    "PDF",
+    "ZIP_OOXML",
+    "MP4_MP3",
+    "SQLITE",
+    "PE_ELF",
+    "OLE2",
+    "TEXT",
+    "CODE_STRUCTURED",
+    "ENCRYPTED_RANDOM",
+    "ZERO_SPARSE"
+  ],
+  "val_macro_f1": 0.789839613634391,
+  "random_state": 42
+}

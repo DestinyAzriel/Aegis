@@ -1,0 +1,49 @@
+AEGIS RECOVER v2.0 - RECOVERY REPORT
+==================================================
+
+Session ID: s-f402
+Source: C:\$Recycle.Bin
+Mode: deep
+Status: active
+
+Files Recovered: 7
+
+RECOVERED FILES:
+--------------------
+- $RC48VAN.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+- $RB9PD82.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+- $RBHKGW2.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+- $RWQOE3T.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+- $R7I9835.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+- $RZ0FTFQ.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+- $RL2M7OW.xlsb (zip)
+  Size: 8214 bytes
+  Confidence: 1.00
+  Recovery Score: 90
+
+NOTE: This is a demonstration. In a full implementation,
+actual file data would be recovered rather than placeholder files.
