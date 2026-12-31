@@ -1,0 +1,22 @@
+# AegisRecover Development & Test Dependencies
+-r requirements.runtime.in
+
+# Testing & Verification
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+hypothesis>=6.120.0
+
+# Static Analysis & Security
+bandit>=1.7.0
+pip-audit>=2.7.0
+pip-tools>=7.0.0
+mypy>=1.8.0
+ruff>=0.1.0
+
+# Model Training & Export
+scikit-learn>=1.4.0
+skl2onnx>=1.16.0
+
+# SBOM
+cyclonedx-python-lib>=6.0.0
+
