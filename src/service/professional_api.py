@@ -1203,11 +1203,37 @@ def _run_case_scan_sync(case_id: str, media_id: str, ctx: SecurityContext) -> No
             "is_pseudo_branch": False,
         })
 
+        with _PRO_CASE_LOCK:
+            case["scan_state"] = {
+                "status": "running",
+                "progress_percent": 5.0,
+                "throughput_mb_s": 0.0,
+                "elapsed_s": 0.0,
+                "eta_s": 0.0,
+                "sectors_scanned": 0,
+                "artifacts_found": 0,
+                "read_error_count": 0,
+                "checkpoint_at": datetime.now(timezone.utc).isoformat(),
+                "latest_finds": [],
+                "stages": [
+                    {"name": "Partition table", "state": "running", "percent": 50},
+                    {"name": "Filesystem walk", "state": "waiting", "percent": 0},
+                    {"name": "Signature carving", "state": "waiting", "percent": 0},
+                    {"name": "Validation and hashing", "state": "waiting", "percent": 0},
+                    {"name": "Manifest and signing", "state": "waiting", "percent": 0},
+                ],
+            }
+
         try:
             pmap = get_partition_map(src["source_path"]).get("partitions", [])
         except Exception:
             pmap = []
         part_offsets = [int(p.get("start_sector", 0)) * sec_size for p in pmap] if pmap else [0]
+
+        with _PRO_CASE_LOCK:
+            case["scan_state"]["progress_percent"] = 12.0
+            case["scan_state"]["stages"][0] = {"name": "Partition table", "state": "done", "percent": 100}
+            case["scan_state"]["stages"][1] = {"name": "Filesystem walk", "state": "running", "percent": 10}
 
         import bisect as _bisect
 
@@ -1218,6 +1244,7 @@ def _run_case_scan_sync(case_id: str, media_id: str, ctx: SecurityContext) -> No
         alloc_dedup = CarvingDeduplicator()
         alloc_hash_budget = 32 * 1024 * 1024
         alloc_hash_used = 0
+        walk_stopped = False
 
         for p_idx, p_off in enumerate(part_offsets):
             fs_label, _, _ = FileSystemRecoveryService.detect(media, partition_offset=p_off)
@@ -1243,8 +1270,21 @@ def _run_case_scan_sync(case_id: str, media_id: str, ctx: SecurityContext) -> No
             })
 
             for node in fs.walk():
+                cur_status = case.get("scan_state", {}).get("status")
+                if cur_status == "stopped":
+                    walk_stopped = True
+                    break
+                while case.get("scan_state", {}).get("status") == "paused":
+                    time.sleep(0.2)
                 if node.kind != NodeKind.FILE:
                     continue
+                if len(artifacts) % 25 == 0:
+                    elapsed_now = max(0.0, time.monotonic() - start_ts)
+                    with _PRO_CASE_LOCK:
+                        case["scan_state"]["elapsed_s"] = round(elapsed_now, 2)
+                        case["scan_state"]["artifacts_found"] = len(artifacts)
+                        case["scan_state"]["latest_finds"] = [a["id"] for a in artifacts[-10:]]
+                        case["scan_state"]["progress_percent"] = min(48.0, 12.0 + (len(artifacts) / 10.0))
                 if node.state == NodeState.ALLOCATED:
                     allocated_nodes_for_carve.append(node)
                     for dr in node.data_runs:
@@ -1327,6 +1367,13 @@ def _run_case_scan_sync(case_id: str, media_id: str, ctx: SecurityContext) -> No
         )
         last_exfat_cs = int(getattr(last_fs_bpb, "cluster_size", 0) or 0) if last_exfat_heap is not None else 0
 
+        if not walk_stopped:
+            with _PRO_CASE_LOCK:
+                case["scan_state"]["progress_percent"] = 50.0
+                case["scan_state"]["artifacts_found"] = len(artifacts)
+                case["scan_state"]["stages"][1] = {"name": "Filesystem walk", "state": "done", "percent": 100}
+                case["scan_state"]["stages"][2] = {"name": "Signature carving", "state": "running", "percent": 10}
+
         carver = CarvingEngine(
             media,
             deduplicator=alloc_dedup,
@@ -1336,14 +1383,18 @@ def _run_case_scan_sync(case_id: str, media_id: str, ctx: SecurityContext) -> No
         max_carved = 2000
         carved_seq = 0
         hashed_count = 0
-        carve_stopped = False
+        carve_stopped = walk_stopped
 
-        for carved in carver.carve(
-            mode=carve_mode,
-            fs=last_fs,
-            partition_offset=last_p_off,
-            deep_scan=True,
-            allocated_nodes=allocated_nodes_for_carve,
+        for carved in (
+            ()
+            if walk_stopped
+            else carver.carve(
+                mode=carve_mode,
+                fs=last_fs,
+                partition_offset=last_p_off,
+                deep_scan=True,
+                allocated_nodes=allocated_nodes_for_carve,
+            )
         ):
             cur_status = case.get("scan_state", {}).get("status")
             if cur_status == "stopped":
@@ -1482,17 +1533,63 @@ def _run_case_scan_sync(case_id: str, media_id: str, ctx: SecurityContext) -> No
 
 
 @pro_router.post("/cases/{case_id}/scan/start")
-def start_case_scan(case_id: str, req: ScanStartRequest, request: Request) -> Dict[str, Any]:
-    """Start a read-only forensic scan on an attached case source."""
+def start_case_scan(
+    case_id: str,
+    req: ScanStartRequest,
+    request: Request,
+    wait: bool = Query(default=False),
+) -> Dict[str, Any]:
+    """Start a read-only forensic scan on an attached case source.
+
+    Runs on a background thread by default so the UI streams live progress and
+    Pause/Stop remain responsive. Pass ``?wait=true`` for synchronous execution.
+    """
     ctx = _require_examiner_or_admin(request)
     case = _get_case_or_404(case_id)
     if not case.get("sources"):
         raise HTTPException(status_code=400, detail={"error": "NO_SOURCE", "message": "Attach an evidence source first."})
 
+    if case.get("scan_state", {}).get("status") == "running":
+        return case["scan_state"]
+
     media_id = req.media_id or case["sources"][0]["media_id"]
     _get_media_source_or_404(case, media_id)
     _log_case_audit(case, ctx, "SCAN_STARTED", {"media_id": media_id})
-    _run_case_scan_sync(case_id, media_id, ctx)
+
+    with _PRO_CASE_LOCK:
+        case["scan_state"]["status"] = "running"
+        case["scan_state"]["progress_percent"] = 2.0
+        case["scan_state"]["elapsed_s"] = 0.0
+        case["scan_state"]["stages"] = [
+            {"name": "Partition table", "state": "running", "percent": 10},
+            {"name": "Filesystem walk", "state": "waiting", "percent": 0},
+            {"name": "Signature carving", "state": "waiting", "percent": 0},
+            {"name": "Validation and hashing", "state": "waiting", "percent": 0},
+            {"name": "Manifest and signing", "state": "waiting", "percent": 0},
+        ]
+
+    if wait:
+        _run_case_scan_sync(case_id, media_id, ctx)
+        return _get_case_or_404(case_id)["scan_state"]
+
+    def _bg_worker() -> None:
+        try:
+            _run_case_scan_sync(case_id, media_id, ctx)
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("Pro background scan failed for case %s", case_id)
+            with _PRO_CASE_LOCK:
+                c = _PRO_CASES.get(case_id)
+                if c is not None:
+                    c["scan_state"]["status"] = "failed"
+                    c["scan_state"]["error"] = str(exc)
+                    _save_case(c)
+                    _log_case_audit(c, ctx, "SCAN_FAILED", {"error": str(exc)})
+
+    threading.Thread(
+        target=_bg_worker,
+        name=f"pro-scan-{case_id}",
+        daemon=True,
+    ).start()
     return _get_case_or_404(case_id)["scan_state"]
 
 

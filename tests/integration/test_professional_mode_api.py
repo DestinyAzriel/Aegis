@@ -138,15 +138,22 @@ def test_pro_ground_truth_e2e_and_tamper_detection(client: TestClient, tmp_path:
     media_id = s_resp.json()["media_id"]
     assert s_resp.json()["size_bytes"] == len(img_bytes)
 
-    # 3. Scan through ReadOnlyMedia
+    # 3. Scan asynchronously through ReadOnlyMedia and poll until completed
     scan_resp = client.post(
         f"/api/pro/cases/{case_id}/scan/start",
         headers=hdr,
         json={"media_id": media_id},
     )
     assert scan_resp.status_code == 200, scan_resp.text
-    assert scan_resp.json()["status"] == "completed"
-    assert scan_resp.json()["artifacts_found"] >= 1
+    import time
+    scan_state = scan_resp.json()
+    for _ in range(100):
+        if scan_state.get("status") in ("completed", "failed", "stopped"):
+            break
+        time.sleep(0.1)
+        scan_state = client.get(f"/api/pro/cases/{case_id}", headers=hdr).json()["scan_state"]
+    assert scan_state["status"] == "completed", scan_state
+    assert scan_state["artifacts_found"] >= 1
 
     # 4. Evidence tree & pseudo-branches
     tree_root = client.get(f"/api/pro/cases/{case_id}/tree", headers=hdr)
@@ -329,8 +336,14 @@ def test_pro_scan_carves_unallocated_and_hashes(client: TestClient, tmp_path: Pa
         json={"media_id": media_id},
     )
     assert scan_resp.status_code == 200, scan_resp.text
+    import time
     scan_state = scan_resp.json()
-    assert scan_state["status"] == "completed"
+    for _ in range(100):
+        if scan_state.get("status") in ("completed", "failed", "stopped"):
+            break
+        time.sleep(0.1)
+        scan_state = client.get(f"/api/pro/cases/{case_id}", headers=hdr).json()["scan_state"]
+    assert scan_state["status"] == "completed", scan_state
 
     stages = {s["name"]: s["state"] for s in scan_state["stages"]}
     assert stages["Signature carving"] == "done"

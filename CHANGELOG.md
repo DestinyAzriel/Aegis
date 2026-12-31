@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+- **Professional Mode Real-Time Background Scanning & Live Polling (`src/service/professional_api.py`, `aegis_forensic_desktop/lib/providers/pro_workspace_provider.dart`):**
+  - Converted `POST /api/pro/cases/{case_id}/scan/start` to run `_run_case_scan_sync()` on a background thread by default (optional `?wait=true` for synchronous callers), streaming live stage transitions, `elapsed_s`, `artifacts_found`, `latest_finds`, and `progress_percent` while honoring `paused`/`stopped` across both filesystem walk and carving phases.
+  - Added `SCAN_FAILED` audit logging on unexpected scan errors so the UI never hangs silently.
+  - Added `Timer.periodic` (`750 ms`) live scan & sector-map polling inside `ProWorkspaceNotifier` while `status` is `running`/`paused`, with automatic full workspace refresh on completion.
+  - Updated `tests/integration/test_professional_mode_api.py` to exercise the asynchronous background scan + polling path end-to-end.
 - **Server-Side Category Filtering, Personal-Files-First Sorting & Silent Elevated Restart (`src/service/simple_recovery_api.py`, `src/service/server.py`, `aegis_forensic_desktop/lib/views/simple/scanning_view.dart`):**
   - Raised `/api/recoveries/{id}/items` `limit` ceiling to `1000` (client fetches `limit=500` with server-side `category` and `q` query params) and surfaced true server-side `categoryCounts` in the Simple Mode sidebar.
   - Ranked personal user categories (`photos`, `videos`, `documents`, `audio`, `archives`) ahead of system/browser cache entries (`.dll`, `.sys`, `.tmp`, `f_00xxx`, URL-encoded blobs) under default name sorting.

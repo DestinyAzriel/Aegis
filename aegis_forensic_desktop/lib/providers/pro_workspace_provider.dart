@@ -144,8 +144,41 @@ class ProWorkspaceState {
 
 class ProWorkspaceNotifier extends StateNotifier<ProWorkspaceState> {
   final AegisOpenApiClient _client;
+  Timer? _scanPollTimer;
 
   ProWorkspaceNotifier(this._client) : super(const ProWorkspaceState());
+
+  @override
+  void dispose() {
+    _scanPollTimer?.cancel();
+    super.dispose();
+  }
+
+  void _stopScanPolling() {
+    _scanPollTimer?.cancel();
+    _scanPollTimer = null;
+  }
+
+  void _ensureScanPolling(String caseId) {
+    if (_scanPollTimer != null) return;
+    _scanPollTimer = Timer.periodic(const Duration(milliseconds: 750), (_) async {
+      try {
+        final resp = await _client.getProCaseApiProCasesCaseIdGet(caseId: caseId);
+        final c = resp.data as Map<String, dynamic>;
+        final scanState = (c['scan_state'] as Map<String, dynamic>? ?? const {});
+        final status = scanState['status'] as String? ?? 'idle';
+        state = state.copyWith(activeCase: c, isDisconnected: false);
+        final mid = state.primaryMediaId;
+        if (mid != null) {
+          await loadSectorMap(caseId, mid);
+        }
+        if (status != 'running' && status != 'paused') {
+          _stopScanPolling();
+          await openCase(caseId);
+        }
+      } catch (_) {}
+    });
+  }
 
   Future<void> loadCases({bool includeArchived = false}) async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -259,11 +292,24 @@ class ProWorkspaceNotifier extends StateNotifier<ProWorkspaceState> {
   Future<void> startScan(String caseId) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      await _client.startCaseScanApiProCasesCaseIdScanStartPost(
+      final resp = await _client.startCaseScanApiProCasesCaseIdScanStartPost(
         caseId: caseId,
         body: {'include_carving': true, 'include_filesystem': true},
       );
-      await openCase(caseId);
+      final scanState = resp.data as Map<String, dynamic>?;
+      final status = scanState?['status'] as String? ?? 'running';
+      if (state.activeCase != null && scanState != null) {
+        final updatedCase = Map<String, dynamic>.from(state.activeCase!);
+        updatedCase['scan_state'] = scanState;
+        state = state.copyWith(isLoading: false, activeCase: updatedCase);
+      } else {
+        state = state.copyWith(isLoading: false);
+      }
+      if (status == 'running' || status == 'paused') {
+        _ensureScanPolling(caseId);
+      } else {
+        await openCase(caseId);
+      }
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -274,11 +320,22 @@ class ProWorkspaceNotifier extends StateNotifier<ProWorkspaceState> {
 
   Future<void> controlScan(String caseId, String action) async {
     try {
-      await _client.controlCaseScanApiProCasesCaseIdScanActionPost(
+      final resp = await _client.controlCaseScanApiProCasesCaseIdScanActionPost(
         caseId: caseId,
         action: action,
       );
-      await openCase(caseId);
+      final scanState = resp.data as Map<String, dynamic>?;
+      if (state.activeCase != null && scanState != null) {
+        final updatedCase = Map<String, dynamic>.from(state.activeCase!);
+        updatedCase['scan_state'] = scanState;
+        state = state.copyWith(activeCase: updatedCase);
+      }
+      if (action == 'resume') {
+        _ensureScanPolling(caseId);
+      } else if (action == 'stop') {
+        _stopScanPolling();
+        await openCase(caseId);
+      }
     } catch (e) {
       state = state.copyWith(error: AegisFailure.fromError(e));
     }
