@@ -109,3 +109,27 @@ Discontinuous two-fragment carving across unallocated storage with sliding secto
 - **`CarvingDeduplicator` Interface Fix (`src/core/carving/deduplication.py`):** Added `find_matching_node_id(sha256)` forwarding to `check_duplicate(sha256)`, resolving `AttributeError` when `CarvingEngine` links carved hits against filesystem-discovered files (verified with OOXML/DOCX in `tests/unit/test_a3_real_recovery_fixes.py`).
 - **Pre-Collected Allocated Nodes (`src/core/carving/unallocated_map.py`, `src/core/carving/engine.py`):** `compute_carving_ranges()` accepts `allocated_nodes` to avoid re-walking the filesystem a second time before Phase 2 carving while preserving freed deleted cluster ranges.
 - **Simple Mode Existing-File Separation (`src/service/simple_recovery_api.py`):** Carved hits matching live allocated files are tracked as `is_matched_existing=True` (`matched_existing_count`) rather than overwriting or hiding deleted filesystem items.
+
+---
+
+## 7. Extended Formats Full-Engine Corpus Results (2027-01-01)
+
+Measured via `pytest tests\unit\test_carving_extended_corpus.py tests\unit\test_carving_large_scale_accuracy.py -v -s` (synthetic 12 MB extended corpus with 10 specimens/signature + decoys, plus existing 512 MB / 600-file regression gate):
+
+- **Existing 600-file corpus regression gate:** **600/600 TP, 0 FP, 0 FN** (**100.00%** precision, **100.00%** recall, **100.00%** exact-length match — zero regressions from the 10 new signatures).
+- **Extended 100-specimen corpus (`0` false positives on decoys/padding):**
+
+| Signature | Found | Exact Length | SHA-256 Match | Validation Depth |
+| :--- | :---: | :---: | :---: | :--- |
+| **TIFF_LE** | 10/10 | 10/10 | 10/10 | IFD walk & offset resolution |
+| **TIFF_BE** | 10/10 | 10/10 | 10/10 | IFD walk & offset resolution |
+| **PSD** | 10/10 | 10/10 | 10/10 | Section-length walk + raw pixel estimate |
+| **ICO** | 10/10 | 10/10 | 10/10 | Directory entry walk & exact size |
+| **FLAC** | 10/10 | 10/10 | 10/10 | Metadata block chain (`STREAMINFO`) |
+| **OGG** | 10/10 | 10/10 | 10/10 | Page header & EOS walk |
+| **RTF** | 10/10 | 10/10 | 10/10 | Brace-depth balancing |
+| **BZIP2** | 10/10 | 0/10 | 0/10 | Header-only (`BZh[1-9]1AY&SY`) |
+| **XZ** | 10/10 | 0/10 | 0/10 | Header-only (CRC32 verified) |
+| **MKV_WEBM** | 10/10 | 0/10 | 0/10 | Header-only (`DocType` verified) |
+
+> **Real-device status:** `tests/real/test_windows_fixtures.py` remains `PENDING-needs-elevation` and physical USB `E:` re-test remains `PENDING-needs-owner-hardware`.
