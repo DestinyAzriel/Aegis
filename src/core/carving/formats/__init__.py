@@ -15,6 +15,17 @@ from src.core.carving.formats.compound import validate_ole2
 from src.core.carving.formats.archive import validate_7z, validate_rar, validate_gzip
 from src.core.carving.formats.audio import validate_mp3
 from src.core.carving.formats.system_logs import validate_evtx, validate_regf
+from src.core.carving.formats.extended import (
+    validate_bzip2,
+    validate_ebml_mkv,
+    validate_flac,
+    validate_ico,
+    validate_ogg,
+    validate_psd,
+    validate_rtf,
+    validate_tiff,
+    validate_xz,
+)
 
 __all__ = [
     "validate_jpeg",
@@ -35,5 +46,14 @@ __all__ = [
     "validate_mp3",
     "validate_evtx",
     "validate_regf",
+    "validate_tiff",
+    "validate_psd",
+    "validate_flac",
+    "validate_ogg",
+    "validate_rtf",
+    "validate_bzip2",
+    "validate_xz",
+    "validate_ebml_mkv",
+    "validate_ico",
 ]
 
