@@ -276,7 +276,6 @@ class _ProReportsViewState extends ConsumerState<ProReportsView> {
                     items: const [
                       DropdownMenuItem(value: 'html', child: Text('HTML')),
                       DropdownMenuItem(value: 'csv', child: Text('CSV')),
-                      DropdownMenuItem(value: 'pdf', child: Text('PDF · A4')),
                     ],
                     onChanged: (v) => setState(() => _format = v ?? 'html'),
                   ),

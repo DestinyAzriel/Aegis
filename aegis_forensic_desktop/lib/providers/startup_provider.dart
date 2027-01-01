@@ -68,7 +68,7 @@ class StartupNotifier extends StateNotifier<StartupState> {
         progress: 0.25,
         statusText: 'Starting Aegis...',
       );
-      await Future.delayed(const Duration(milliseconds: 7500));
+      await Future.delayed(const Duration(milliseconds: 700));
       if (_disposed) return;
 
       // Check first-run flag
@@ -110,7 +110,7 @@ class StartupNotifier extends StateNotifier<StartupState> {
         return;
       }
 
-      await Future.delayed(const Duration(milliseconds: 7500));
+      await Future.delayed(const Duration(milliseconds: 700));
       if (_disposed) return;
 
       // Stage 3: Checking permissions...
@@ -119,7 +119,7 @@ class StartupNotifier extends StateNotifier<StartupState> {
         progress: 0.75,
         statusText: 'Checking permissions...',
       );
-      await Future.delayed(const Duration(milliseconds: 7500));
+      await Future.delayed(const Duration(milliseconds: 700));
       if (_disposed) return;
 
       // Stage 4: Looking for drives...
@@ -140,10 +140,10 @@ class StartupNotifier extends StateNotifier<StartupState> {
 
       if (_disposed) return;
 
-      // Enforce a 30s splash display duration across the 4 startup stages
+      // Enforce a crisp ~2.8s splash display duration across all 4 startup stages
       final elapsed = stopwatch.elapsedMilliseconds;
-      if (elapsed < 30000) {
-        await Future.delayed(Duration(milliseconds: 30000 - elapsed));
+      if (elapsed < 2800) {
+        await Future.delayed(Duration(milliseconds: 2800 - elapsed));
       }
 
       if (_disposed) return;

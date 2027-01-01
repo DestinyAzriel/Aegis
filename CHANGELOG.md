@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+- **UI Feature-Completeness Audit Fixes (`src/service/professional_api.py`, `aegis_forensic_desktop/lib/views/pro/*.dart`, `startup_provider.dart`):**
+  - Removed misleading `'pdf'` report option (which previously wrote HTML bytes with a `.pdf` extension since no PDF library is installed) from both `ProReportsView` and `ReportGenerateRequest.format` (`^(html|csv)$`).
+  - Wired `"Retry connection"` `onAction`, `isDark` empty states, real disk-image **Browse** (`FilePicker`), inline error display, and one-click **"Allow drive access"** UAC elevation into `ProCasesView`.
+  - Added missing `isDark` theme handling on empty states in `ProAuditView` and `ProTimelineView`.
+  - Restored release-friendly `2.8 s` splash screen pacing (`700 ms` per stage) in `startup_provider.dart`.
 - **Professional Mode Real-Time Background Scanning & Live Polling (`src/service/professional_api.py`, `aegis_forensic_desktop/lib/providers/pro_workspace_provider.dart`):**
   - Converted `POST /api/pro/cases/{case_id}/scan/start` to run `_run_case_scan_sync()` on a background thread by default (optional `?wait=true` for synchronous callers), streaming live stage transitions, `elapsed_s`, `artifacts_found`, `latest_finds`, and `progress_percent` while honoring `paused`/`stopped` across both filesystem walk and carving phases.
   - Added `SCAN_FAILED` audit logging on unexpected scan errors so the UI never hangs silently.

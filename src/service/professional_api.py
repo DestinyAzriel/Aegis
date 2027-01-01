@@ -179,7 +179,7 @@ class ReportPreviewRequest(BaseModel):
 
 class ReportGenerateRequest(ReportPreviewRequest):
     model_config = ConfigDict(extra="forbid")
-    format: str = Field(default="html", pattern="^(html|csv|pdf)$")
+    format: str = Field(default="html", pattern="^(html|csv)$")
     destination_dir: Optional[str] = Field(default=None, max_length=1024)
 
 

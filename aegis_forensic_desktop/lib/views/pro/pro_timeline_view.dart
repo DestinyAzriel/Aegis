@@ -105,10 +105,11 @@ class _ProTimelineViewState extends ConsumerState<ProTimelineView> {
             Divider(height: 1, color: colors.border),
             Expanded(
               child: ws.timelineEvents.isEmpty
-                  ? const AegisEmptyState(
+                  ? AegisEmptyState(
                       icon: LucideIcons.clock,
                       title: 'No timeline events',
                       message: 'Timeline events populate after scanning a filesystem.',
+                      isDark: variant != AegisThemeVariant.light,
                     )
                   : ListView.separated(
                       itemCount: ws.timelineEvents.length,

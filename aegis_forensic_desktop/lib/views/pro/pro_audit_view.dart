@@ -154,10 +154,11 @@ class _ProAuditViewState extends ConsumerState<ProAuditView> {
                         Divider(height: 1, color: colors.border),
                         Expanded(
                           child: ws.auditEntries.isEmpty
-                              ? const AegisEmptyState(
+                              ? AegisEmptyState(
                                   icon: LucideIcons.list,
                                   title: 'No audit entries',
                                   message: 'Actions performed in this case appear here.',
+                                  isDark: variant != AegisThemeVariant.light,
                                 )
                               : ListView.builder(
                                   itemCount: ws.auditEntries.length,
