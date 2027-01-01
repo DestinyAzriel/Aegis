@@ -1211,6 +1211,10 @@ def _scan_media_into_state(state: Dict[str, Any], media_path: str) -> None:
                 else 0
             )
 
+            walked_nodes_live = 0
+            walk_t0 = time.monotonic()
+            part_base_pct = (30.0 * p_idx) / max(1, len(part_offsets))
+            part_span_pct = 30.0 / max(1, len(part_offsets))
             for node in fs.walk():
                 if state["is_cancelled"]:
                     state["stage"] = "cancelled"
@@ -1219,6 +1223,18 @@ def _scan_media_into_state(state: Dict[str, Any], media_path: str) -> None:
                     return
                 while state["is_paused"] and not state["is_cancelled"]:
                     time.sleep(0.25)
+
+                walked_nodes_live += 1
+                if walked_nodes_live % 250 == 0 or walked_nodes_live == 1:
+                    # Smooth asymptotic progress across the partition's quick-scan slice (never stuck at 0%)
+                    frac = walked_nodes_live / (walked_nodes_live + 5000.0)
+                    live_pct = round(min(29.5, max(0.5, part_base_pct + part_span_pct * frac)), 1)
+                    state["percent"] = max(float(state.get("percent", 0.0)), live_pct)
+                    state["bytes_scanned"] = int(total_bytes * (state["percent"] / 100.0))
+                    elapsed_walk = max(0.1, time.monotonic() - walk_t0)
+                    if state["percent"] > 0.5:
+                        est_total = elapsed_walk * (100.0 / state["percent"])
+                        state["eta_seconds"] = max(5, int(est_total - elapsed_walk))
 
                 if node.kind != NodeKind.FILE:
                     continue

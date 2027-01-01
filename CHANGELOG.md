@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+- **Live Quick-Scan Progress Bar & 404 Poll Stop (`src/service/simple_recovery_api.py`, `aegis_forensic_desktop/lib/views/simple/scanning_view.dart`):**
+  - Updated `_scan_media_into_state()` to emit live `percent`, `bytes_scanned`, and `eta_seconds` every 250 nodes during `fs.walk()` (asymptotic curve within the partition's `0%–30%` quick-scan slice) so large NTFS `$MFT` scans never appear frozen at `Quick scan · 0%`.
+  - Stopped `ScanningView._pollTimer` automatically when the backend returns HTTP `404` (e.g., stale scan ID after a service restart).
 - **Exact-Length Stream Walkers for `BZIP2`, `XZ` & `MKV_WEBM` (`src/core/carving/formats/extended.py`, `tests/unit/test_carving_extended_corpus.py`, `docs/CARVING_COVERAGE.md`):**
   - Added bounded (`32 MB`) streaming EOS/footer length resolution via stdlib `bz2.BZ2Decompressor` (`validate_bzip2`) and `lzma.LZMADecompressor(format=lzma.FORMAT_XZ)` (`validate_xz`), plus EBML VINT + top-level `Segment` (`0x18538067`) size resolution (`validate_ebml_mkv`).
   - Upgraded `test_carving_extended_corpus.py` to real `bz2.compress`, `lzma.compress(..., FORMAT_XZ)`, and EBML `Segment` specimens — achieving **10/10 found, 10/10 exact length, 10/10 SHA-256 match** across all 10 extended signatures (`0` decoy false positives).

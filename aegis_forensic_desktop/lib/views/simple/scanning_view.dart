@@ -147,6 +147,9 @@ class _ScanningViewState extends ConsumerState<ScanningView> {
       }
     } catch (e) {
       if (!mounted) return;
+      if (e is DioException && e.response?.statusCode == 404) {
+        _pollTimer?.cancel();
+      }
       final failure = AegisFailure.fromError(e);
       setState(() {
         _errorMessage = '${failure.message} ${failure.nextStep}';
