@@ -9,7 +9,9 @@ prints exact recall, precision, and exact-length match rate per format.
 
 from __future__ import annotations
 
+import bz2
 import hashlib
+import lzma
 import os
 import struct
 import zlib
@@ -75,20 +77,25 @@ def _make_rtf(seed: int) -> bytes:
 
 
 def _make_bzip2(seed: int) -> bytes:
-    lvl = str(1 + (seed % 9)).encode("ascii")
-    return b"BZh" + lvl + b"\x31\x41\x59\x26\x53\x59" + bytes([seed & 0xFF]) * 24
+    payload = (f"AegisRecover real bzip2 stream specimen #{seed} " * 40).encode("ascii")
+    return bz2.compress(payload, compresslevel=1 + (seed % 9))
 
 
 def _make_xz(seed: int) -> bytes:
-    flags = b"\x00\x01"
-    crc = struct.pack("<I", zlib.crc32(flags) & 0xFFFFFFFF)
-    return b"\xFD7zXZ\x00" + flags + crc + bytes([seed & 0xFF]) * 24
+    payload = (f"AegisRecover real xz stream specimen #{seed} " * 40).encode("ascii")
+    return lzma.compress(payload, format=lzma.FORMAT_XZ)
 
 
 def _make_mkv(seed: int) -> bytes:
     doc = b"matroska" if seed % 2 == 0 else b"webm"
-    len_b = bytes([0x80 | len(doc)])
-    return b"\x1A\x45\xDF\xA3" + b"\x9F\x42\x86\x81\x01\x42\x82" + len_b + doc + b"\x00" * 24
+    # Valid EBML Header element (ID 0x1A45DFA3, VINT length, DocType element 0x4282)
+    doctype_el = b"\x42\x82" + bytes([0x80 | len(doc)]) + doc
+    ebml_body = b"\x42\x86\x81\x01" + doctype_el
+    ebml_header = b"\x1A\x45\xDF\xA3" + bytes([0x80 | len(ebml_body)]) + ebml_body
+    # Valid top-level Segment element (ID 0x18538067, known VINT length)
+    seg_payload = (f"ClusterData_{seed:04d}" * 4).encode("ascii")
+    segment = b"\x18\x53\x80\x67" + bytes([0x80 | len(seg_payload)]) + seg_payload
+    return ebml_header + segment
 
 
 def test_extended_formats_full_engine_corpus_recall(tmp_path: Path):
@@ -107,10 +114,9 @@ def test_extended_formats_full_engine_corpus_recall(tmp_path: Path):
         ("FLAC", _make_flac, True),
         ("OGG", _make_ogg, True),
         ("RTF", _make_rtf, True),
-        # Header-validated stream formats without exact container length field:
-        ("BZIP2", _make_bzip2, False),
-        ("XZ", _make_xz, False),
-        ("MKV_WEBM", _make_mkv, False),
+        ("BZIP2", _make_bzip2, True),
+        ("XZ", _make_xz, True),
+        ("MKV_WEBM", _make_mkv, True),
     ]
 
     truth: List[Tuple[str, int, bytes, bool]] = []

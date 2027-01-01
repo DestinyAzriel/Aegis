@@ -128,8 +128,8 @@ Measured via `pytest tests\unit\test_carving_extended_corpus.py tests\unit\test_
 | **FLAC** | 10/10 | 10/10 | 10/10 | Metadata block chain (`STREAMINFO`) |
 | **OGG** | 10/10 | 10/10 | 10/10 | Page header & EOS walk |
 | **RTF** | 10/10 | 10/10 | 10/10 | Brace-depth balancing |
-| **BZIP2** | 10/10 | 0/10 | 0/10 | Header-only (`BZh[1-9]1AY&SY`) |
-| **XZ** | 10/10 | 0/10 | 0/10 | Header-only (CRC32 verified) |
-| **MKV_WEBM** | 10/10 | 0/10 | 0/10 | Header-only (`DocType` verified) |
+| **BZIP2** | 10/10 | 10/10 | 10/10 | Header + streaming `BZ2Decompressor` EOS length resolver (bounded 32 MB) |
+| **XZ** | 10/10 | 10/10 | 10/10 | Header CRC32 + streaming `LZMADecompressor` footer resolver (bounded 32 MB) |
+| **MKV_WEBM** | 10/10 | 10/10 | 10/10 | EBML `DocType` + top-level `Segment` (`0x18538067`) VINT size resolver |
 
 > **Real-device status:** `tests/real/test_windows_fixtures.py` remains `PENDING-needs-elevation` and physical USB `E:` re-test remains `PENDING-needs-owner-hardware`.

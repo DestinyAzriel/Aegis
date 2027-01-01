@@ -16,9 +16,11 @@ structural validation (no blind magic-byte guessing):
 
 from __future__ import annotations
 
+import bz2
+import lzma
 import struct
 import zlib
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from src.core.carving.model import ValidationResult
 from src.core.media.base import ReadOnlyMedia
@@ -393,7 +395,7 @@ def validate_rtf(
 
 
 # ---------------------------------------------------------------------------
-# 6. BZIP2 (.bz2)
+# 6. BZIP2 (.bz2) — Header + streaming EOS length resolver
 # ---------------------------------------------------------------------------
 
 
@@ -403,7 +405,7 @@ def validate_bzip2(
     media_offset: int = 0,
     max_size: int = 500 * 1024 * 1024,
 ) -> ValidationResult:
-    """Validate bzip2 stream header (``BZh[1-9]`` + compressed block magic ``1AY&SY``)."""
+    """Validate bzip2 header (``BZh[1-9]1AY&SY``) and resolve exact stream end via ``BZ2Decompressor``."""
     if len(header_data) < 10 or header_data[:3] != b"BZh":
         return ValidationResult(score=0.0, complete=False, truncated=False, reason="Invalid BZIP2 signature")
 
@@ -413,18 +415,64 @@ def validate_bzip2(
     if header_data[4:10] != b"\x31\x41\x59\x26\x53\x59":
         return ValidationResult(score=0.0, complete=False, truncated=False, reason="Invalid BZIP2 block magic (expected 1AY&SY)")
 
+    # Attempt exact stream-end resolution using stdlib BZ2Decompressor (bounded scan).
+    scan_cap = min(max_size, 32 * 1024 * 1024)
+    chunk_size = 65536
+    decomp = bz2.BZ2Decompressor()
+    consumed = 0
+    pos = 0
+    corrupt_stream = False
+    try:
+        while consumed < scan_cap:
+            if pos < len(header_data):
+                chunk = header_data[pos : pos + chunk_size]
+                pos += len(chunk)
+            elif media is not None and (media_offset + consumed) < media.size:
+                to_read = min(chunk_size, scan_cap - consumed, media.size - (media_offset + consumed))
+                if to_read <= 0:
+                    break
+                chunk = media.read_at(media_offset + consumed, to_read)
+                if not chunk:
+                    break
+            else:
+                break
+            consumed += len(chunk)
+            decomp.decompress(chunk, max_length=1024 * 1024)
+            if decomp.eof:
+                exact_len = consumed - len(decomp.unused_data)
+                return ValidationResult(
+                    score=0.98,
+                    complete=True,
+                    truncated=False,
+                    reason=f"Valid BZIP2 stream (level {chr(level)}, exact {exact_len} bytes)",
+                    detected_length=exact_len,
+                    metadata={"block_size_level": int(chr(level)), "exact_length": True},
+                )
+    except OSError:
+        corrupt_stream = True
+
+    if corrupt_stream:
+        return ValidationResult(
+            score=0.88 if media is None else 0.0,
+            complete=False if media is not None else True,
+            truncated=False,
+            reason="BZIP2 header valid; stream payload failed decompression",
+            detected_length=min(len(header_data), max_size),
+            metadata={"block_size_level": int(chr(level)), "exact_length": False},
+        )
+
     return ValidationResult(
-        score=0.88,
-        complete=True,
-        truncated=False,
-        reason=f"Valid BZIP2 header (level {chr(level)})",
-        detected_length=min(len(header_data), max_size),
-        metadata={"block_size_level": int(chr(level))},
+        score=0.85,
+        complete=False,
+        truncated=True,
+        reason=f"Truncated or header-only BZIP2 stream (level {chr(level)})",
+        detected_length=min(consumed if consumed else len(header_data), max_size),
+        metadata={"block_size_level": int(chr(level)), "exact_length": False},
     )
 
 
 # ---------------------------------------------------------------------------
-# 7. XZ (.xz) — Stream header + CRC32 verification
+# 7. XZ (.xz) — Header CRC32 + streaming footer length resolver
 # ---------------------------------------------------------------------------
 
 
@@ -434,7 +482,7 @@ def validate_xz(
     media_offset: int = 0,
     max_size: int = 500 * 1024 * 1024,
 ) -> ValidationResult:
-    """Validate XZ stream header magic and IEEE CRC32 check."""
+    """Validate XZ header magic/CRC32 and resolve exact stream end via ``LZMADecompressor``."""
     if len(header_data) < 12 or header_data[:6] != b"\xFD7zXZ\x00":
         return ValidationResult(score=0.0, complete=False, truncated=False, reason="Invalid XZ signature")
 
@@ -444,19 +492,84 @@ def validate_xz(
     if stored_crc != calc_crc:
         return ValidationResult(score=0.0, complete=False, truncated=False, reason="Corrupted XZ header CRC32 mismatch")
 
+    scan_cap = min(max_size, 32 * 1024 * 1024)
+    chunk_size = 65536
+    decomp = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
+    consumed = 0
+    pos = 0
+    try:
+        while consumed < scan_cap:
+            if pos < len(header_data):
+                chunk = header_data[pos : pos + chunk_size]
+                pos += len(chunk)
+            elif media is not None and (media_offset + consumed) < media.size:
+                to_read = min(chunk_size, scan_cap - consumed, media.size - (media_offset + consumed))
+                if to_read <= 0:
+                    break
+                chunk = media.read_at(media_offset + consumed, to_read)
+                if not chunk:
+                    break
+            else:
+                break
+            consumed += len(chunk)
+            decomp.decompress(chunk, max_length=1024 * 1024)
+            if decomp.eof:
+                exact_len = consumed - len(decomp.unused_data)
+                return ValidationResult(
+                    score=0.98,
+                    complete=True,
+                    truncated=False,
+                    reason=f"Valid XZ stream (CRC32 + footer verified, exact {exact_len} bytes)",
+                    detected_length=exact_len,
+                    metadata={"stream_flags": stream_flags.hex(), "exact_length": True},
+                )
+    except lzma.LZMAError:
+        return ValidationResult(
+            score=0.88 if media is None else 0.0,
+            complete=False if media is not None else True,
+            truncated=False,
+            reason="XZ header CRC32 valid; stream body failed decompression",
+            detected_length=min(len(header_data), max_size),
+            metadata={"stream_flags": stream_flags.hex(), "exact_length": False},
+        )
+
     return ValidationResult(
-        score=0.95,
-        complete=True,
-        truncated=False,
-        reason="Valid XZ stream header (CRC32 verified)",
-        detected_length=min(len(header_data), max_size),
-        metadata={"stream_flags": stream_flags.hex()},
+        score=0.90,
+        complete=False,
+        truncated=True,
+        reason="XZ header CRC32 verified (truncated before footer)",
+        detected_length=min(consumed if consumed else len(header_data), max_size),
+        metadata={"stream_flags": stream_flags.hex(), "exact_length": False},
     )
 
 
 # ---------------------------------------------------------------------------
-# 8. MKV / WebM (EBML container)
+# 8. MKV / WebM (EBML container) — DocType + Segment VINT size resolver
 # ---------------------------------------------------------------------------
+
+
+def _read_ebml_vint(buf: bytes, offset: int) -> Optional[Tuple[int, int, bool]]:
+    """Read an EBML variable-length integer.
+
+    Returns ``(value, length_bytes, is_unknown_size)`` or ``None``.
+    """
+    if offset >= len(buf):
+        return None
+    first = buf[offset]
+    if first == 0:
+        return None
+    mask = 0x80
+    length = 1
+    while length <= 8 and not (first & mask):
+        mask >>= 1
+        length += 1
+    if length > 8 or offset + length > len(buf):
+        return None
+    value = first & (mask - 1)
+    for i in range(1, length):
+        value = (value << 8) | buf[offset + i]
+    unknown_marker = (1 << (7 * length)) - 1
+    return value, length, (value == unknown_marker)
 
 
 def validate_ebml_mkv(
@@ -465,7 +578,7 @@ def validate_ebml_mkv(
     media_offset: int = 0,
     max_size: int = 2 * 1024 * 1024 * 1024,
 ) -> ValidationResult:
-    """Validate EBML header (``\\x1aE\\xdf\\xa3``) and DocType (``matroska`` or ``webm``)."""
+    """Validate EBML header (``\\x1aE\\xdf\\xa3``), DocType, and top-level Segment size."""
     if len(header_data) < 16 or header_data[:4] != b"\x1A\x45\xDF\xA3":
         return ValidationResult(score=0.0, complete=False, truncated=False, reason="Invalid EBML signature")
 
@@ -477,13 +590,41 @@ def validate_ebml_mkv(
     else:
         return ValidationResult(score=0.0, complete=False, truncated=False, reason="EBML header missing matroska/webm DocType")
 
+    # Parse EBML Header size VINT and check for top-level Segment element (0x18538067)
+    hdr_vint = _read_ebml_vint(header_data, 4)
+    if hdr_vint is not None:
+        hdr_len, vint_len, is_unk = hdr_vint
+        if not is_unk:
+            seg_off = 4 + vint_len + hdr_len
+            buf = _ensure_bytes(header_data, media, media_offset, seg_off + 12, max_size)
+            if len(buf) >= seg_off + 5 and buf[seg_off : seg_off + 4] == b"\x18\x53\x80\x67":
+                seg_vint = _read_ebml_vint(buf, seg_off + 4)
+                if seg_vint is not None:
+                    seg_size, seg_vlen, seg_unk = seg_vint
+                    if not seg_unk:
+                        exact_len = seg_off + 4 + seg_vlen + seg_size
+                        if exact_len <= max_size:
+                            truncated = media is not None and (media_offset + exact_len > media.size)
+                            return ValidationResult(
+                                score=0.55 if truncated else 0.96,
+                                complete=not truncated,
+                                truncated=truncated,
+                                reason=(
+                                    f"Truncated {doc_type.upper()} Segment"
+                                    if truncated
+                                    else f"Valid {doc_type.upper()} container (Segment size={exact_len} bytes)"
+                                ),
+                                detected_length=min(exact_len, (media.size - media_offset) if media is not None else exact_len),
+                                metadata={"doc_type": doc_type, "exact_length": True},
+                            )
+
     return ValidationResult(
         score=0.90,
         complete=True,
         truncated=False,
         reason=f"Valid EBML container (DocType={doc_type})",
         detected_length=min(len(header_data), max_size),
-        metadata={"doc_type": doc_type},
+        metadata={"doc_type": doc_type, "exact_length": False},
     )
 
 
