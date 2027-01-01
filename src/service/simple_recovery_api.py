@@ -53,7 +53,7 @@ _ACTIVE_WEBSOCKETS: Dict[str, Set[WebSocket]] = {}
 
 # Category extension mappings
 CATEGORY_EXTENSIONS: Dict[str, Set[str]] = {
-    "photos": {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".raw", ".webp", ".cr2", ".nef", ".arw", ".heic"},
+    "photos": {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tif", ".tiff", ".psd", ".ico", ".raw", ".webp", ".cr2", ".nef", ".arw", ".heic"},
     "videos": {".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".webm", ".m4v", ".3gp"},
     "documents": {".pdf", ".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".txt", ".rtf", ".odt", ".ods", ".odp", ".db", ".sqlite", ".sqlite3"},
     "audio": {".mp3", ".wav", ".flac", ".aac", ".ogg", ".m4a", ".wma", ".aiff"},
